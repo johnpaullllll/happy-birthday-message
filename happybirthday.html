@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birthday Surprise</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      text-align: center;
+      padding: 50px;
+      background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fad390, #fbc2eb);
+      background-size: 400% 400%;
+      animation: gradientBG 10s ease infinite;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    @keyframes gradientBG {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+
+    h1 {
+      color: #fff;
+      font-size: 2.5rem;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+      margin-bottom: 30px;
+    }
+
+    a {
+      display: inline-block;
+      padding: 14px 34px;
+      text-decoration: none;
+      background: linear-gradient(135deg, #ff6b81, #ff4757);
+      color: white;
+      border-radius: 40px;
+      font-weight: bold;
+      font-size: 18px;
+      transition: 0.3s;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+    }
+
+    a:hover {
+      transform: scale(1.1);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.4);
+    }
+
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: #fff;
+      padding: 40px 50px;
+      border-radius: 25px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      text-align: center;
+      z-index: 1000;
+      transition: transform 0.4s ease-in-out, opacity 0.4s ease;
+      opacity: 0;
+      max-width: 400px;
+    }
+
+    .popup.active {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+
+    .popup h2 {
+      font-size: 30px;
+      margin-bottom: 10px;
+      color: #ff4757;
+      animation: popIn 0.6s ease;
+    }
+
+    .popup p {
+      font-size: 16px;
+      color: #444;
+      margin-top: 10px;
+      line-height: 1.5;
+      animation: fadeIn 1.2s ease;
+    }
+
+    @keyframes popIn {
+      0% {transform: scale(0.7); opacity: 0;}
+      100% {transform: scale(1); opacity: 1;}
+    }
+
+    @keyframes fadeIn {
+      0% {opacity: 0;}
+      100% {opacity: 1;}
+    }
+
+    .popup img {
+      width: 120px;
+      margin-bottom: 15px;
+      animation: bounce 1.5s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <h1>Click below to celebrate 🎉</h1>
+  <a href="#" onclick="showMessage()">🎂 Celebrate!</a>
+
+  <div class="popup" id="popup">
+    <img src="https://cdn-icons-png.flaticon.com/512/3468/3468377.png" alt="Cake">
+    <h2 id="greeting">Happy Birthday!</h2> 
+    <p id="message">
+      Wishing you endless joy, sweet memories, and all the love your heart can hold.  
+      May your special day be as wonderful as you are! 💖🎁✨
+    </p>
+  </div>
+
+  <canvas id="confetti"></canvas>
+
+  <script>
+    function showMessage() {
+      let name = "Alessa Mae Nevado"; // 👉 Change the name here
+      document.getElementById("greeting").innerText = "🎉 Happy Birthday " + name + " 🎂";
+      document.getElementById("popup").classList.add("active");
+      startConfetti();
+      setTimeout(stopConfetti, 6000); // Confetti lasts for 6 seconds
+    }
+
+    // 🎉 Confetti effect
+    const confetti = document.getElementById('confetti');
+    const ctx = confetti.getContext('2d');
+    confetti.width = window.innerWidth;
+    confetti.height = window.innerHeight;
+
+    let particles = [];
+
+    function randomColor() {
+      const colors = ['#ff6b81','#feca57','#48dbfb','#1dd1a1','#f368e0','#ff9f43','#00d2d3'];
+      return colors[Math.floor(Math.random()*colors.length)];
+    }
+
+    function createParticles() {
+      particles = [];
+      for (let i = 0; i < 200; i++) {
+        particles.push({
+          x: Math.random() * confetti.width,
+          y: Math.random() * confetti.height - confetti.height,
+          w: Math.random() * 10 + 6,
+          h: Math.random() * 14 + 8,
+          color: randomColor(),
+          speed: Math.random() * 4 + 2,
+          rotation: Math.random() * 360
+        });
+      }
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0,0,confetti.width,confetti.height);
+      particles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation * Math.PI/180);
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+        p.y += p.speed;
+        p.rotation += 5;
+        if (p.y > confetti.height) {
+          p.y = -10;
+          p.x = Math.random() * confetti.width;
+        }
+      });
+    }
+
+    let confettiInterval;
+    function startConfetti() {
+      createParticles();
+      confettiInterval = setInterval(drawParticles, 20);
+    }
+    function stopConfetti() {
+      clearInterval(confettiInterval);
+      ctx.clearRect(0,0,confetti.width,confetti.height);
+    }
+
+    // resize canvas when window resizes
+    window.addEventListener('resize', () => {
+      confetti.width = window.innerWidth;
+      confetti.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
